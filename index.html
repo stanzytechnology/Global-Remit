@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Global Remit — Fast, Secure International Money Transfer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ══════════════════════════════════════════════
+       RESET & ROOT VARIABLES
+    ══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:    #6C63FF;
+      --primary-d:  #574fd6;
+      --primary-l:  #ede9ff;
+      --pink:       #FF6B9D;
+      --teal:       #43C6AC;
+      --amber:      #FFB547;
+      --dark:       #11142d;
+      --body:       #6e7191;
+      --border:     #eaecf0;
+      --surface:    #ffffff;
+      --bg:         #f5f6ff;
+      --success:    #12b76a;
+      --error:      #f04438;
+      --r:          16px;
+      --shadow-sm:  0 2px 8px rgba(108,99,255,.08);
+      --shadow-md:  0 8px 30px rgba(108,99,255,.14);
+      --shadow-lg:  0 20px 60px rgba(108,99,255,.18);
+      --shadow-xl:  0 30px 80px rgba(108,99,255,.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════════
+       BACKGROUND BLOBS
+    ══════════════════════════════════════════════ */
+    .blob-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); opacity: .35;
+      animation: blobDrift 14s ease-in-out infinite;
+    }
+    .blob-1 { width:520px;height:520px; background:#ede9ff; top:-120px; right:-80px; animation-delay:0s; }
+    .blob-2 { width:400px;height:400px; background:#ffd6e7; bottom:0; left:-100px; animation-delay:-4s; }
+    .blob-3 { width:300px;height:300px; background:#d1fae5; top:40%; right:5%; animation-delay:-8s; }
+    .blob-4 { width:200px;height:200px; background:#fff4cd; top:60%; left:30%; animation-delay:-2s; }
+
+    @keyframes blobDrift {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(30px,-20px) scale(1.05); }
+      66%      { transform: translate(-20px,30px) scale(.95); }
+    }
+
+    /* ══════════════════════════════════════════════
+       NAVIGATION
+    ══════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(108,99,255,.06);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 4px 24px rgba(108,99,255,.1); }
+
+    .nav-logo {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; cursor: pointer;
+    }
+
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500; color: var(--body);
+      text-decoration: none; cursor: pointer; transition: color .2s;
+      position: relative; padding-bottom: 2px;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0; width:0; height:2px;
+      background: var(--primary); border-radius:2px; transition: width .25s;
+    }
+    .nav-links a:hover { color: var(--dark); }
+    .nav-links a:hover::after { width:100%; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; border: none; padding: 11px 26px; border-radius: 50px;
+      font-family: 'Outfit', sans-serif; font-size: .875rem; font-weight: 600;
+      cursor: pointer; transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 16px rgba(108,99,255,.3);
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.4); }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: .3s; }
+
+    @media(max-width:768px){
+      nav { padding: 16px 24px; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* ══════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════ */
+    #hero {
+      position: relative; z-index: 1;
+      padding: 140px 48px 80px;
+      min-height: 100vh;
+      display: flex; align-items: center;
+    }
+
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 50px;
+      background: var(--primary-l); color: var(--primary);
+      font-size: .78rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; margin-bottom: 24px;
+      animation: fadeUp .6s ease both;
+    }
+    .badge-dot {
+      width: 7px; height: 7px; background: var(--teal);
+      border-radius: 50%; animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.6} }
+
+    .hero-h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800;
+      line-height: 1.12; letter-spacing: -.03em; color: var(--dark);
+      margin-bottom: 20px;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .hero-h1 .grad {
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem; font-weight: 400; color: var(--body);
+      line-height: 1.75; max-width: 480px; margin-bottom: 40px;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      animation: fadeUp .6s .3s ease both;
+    }
+
+    .btn-hero-primary {
+      padding: 14px 32px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; font-family: 'Outfit', sans-serif;
+      font-size: .95rem; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(108,99,255,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(108,99,255,.45); }
+
+    .btn-hero-ghost {
+      padding: 14px 32px; border-radius: 50px;
+      background: #fff; border: 1.5px solid var(--border);
+      color: var(--dark); font-family: 'Outfit', sans-serif;
+      font-size: .95rem; font-weight: 600; cursor: pointer;
+      box-shadow: var(--shadow-sm); transition: border-color .2s, box-shadow .2s;
+    }
+    .btn-hero-ghost:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+
+    .hero-trust {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 32px; font-size: .82rem; color: var(--body);
+      animation: fadeUp .6s .4s ease both;
+    }
+    .trust-avatars { display: flex; }
+    .trust-avatars span {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      margin-left: -8px; display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; font-weight: 700; color: #fff;
+    }
+    .trust-avatars span:first-child { margin-left: 0; }
+
+    /* ── 3D Card Scene ── */
+    .hero-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      animation: fadeUp .6s .15s ease both;
+    }
+
+    .card-scene {
+      perspective: 1000px;
+      width: 340px; height: 200px;
+      animation: cardFloat 5s ease-in-out infinite;
+    }
+    @keyframes cardFloat {
+      0%,100% { transform: translateY(0) rotateX(2deg); }
+      50%      { transform: translateY(-18px) rotateX(-2deg); }
+    }
+
+    .card-3d {
+      width: 100%; height: 100%;
+      position: relative; transform-style: preserve-3d;
+      transform: rotateY(-18deg) rotateX(8deg);
+      transition: transform .6s ease;
+      cursor: pointer;
+    }
+    .card-3d:hover { transform: rotateY(0deg) rotateX(4deg); }
+
+    .card-face {
+      position: absolute; inset: 0; border-radius: 20px;
+      backface-visibility: hidden; padding: 28px;
+      box-shadow: 0 30px 70px rgba(108,99,255,.35), 0 6px 20px rgba(0,0,0,.12),
+                  inset 0 1px 0 rgba(255,255,255,.25);
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, #6C63FF 0%, #a855f7 50%, #ec4899 100%);
+      color: #fff;
+    }
+    .card-back {
+      background: linear-gradient(135deg, #11142d 0%, #2d2b55 100%);
+      transform: rotateY(180deg);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .card-chip {
+      width: 40px; height: 30px; border-radius: 6px;
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      margin-bottom: 20px; position: relative; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    .card-chip::after {
+      content:''; position:absolute; inset:0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 8px,rgba(0,0,0,.1) 8px,rgba(0,0,0,.1) 9px),
+                  repeating-linear-gradient(90deg,transparent,transparent 12px,rgba(0,0,0,.1) 12px,rgba(0,0,0,.1) 13px);
+    }
+
+    .card-number {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.1rem; letter-spacing: .22em;
+      margin-bottom: 18px; opacity: .95;
+    }
+
+    .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+    .card-holder { font-size: .75rem; opacity: .75; margin-bottom: 2px; }
+    .card-name { font-size: .95rem; font-weight: 600; }
+    .card-expiry-label { font-size: .6rem; opacity: .7; margin-bottom: 2px; text-align: right; }
+    .card-expiry { font-size: .9rem; font-weight: 600; }
+    .card-brand {
+      position: absolute; top: 24px; right: 24px;
+      font-size: 1.1rem; font-weight: 800; letter-spacing: .05em;
+    }
+    .card-brand-logo {
+      display: flex; gap: -6px;
+    }
+    .card-brand-logo .c1, .card-brand-logo .c2 {
+      width: 28px; height: 28px; border-radius: 50%;
+    }
+    .card-brand-logo .c1 { background: #eb001b; }
+    .card-brand-logo .c2 { background: #f79e1b; opacity: .9; margin-left: -12px; }
+
+    /* Floating mini-cards around main card */
+    .floating-widget {
+      position: absolute; background: #fff;
+      border-radius: 14px; padding: 12px 16px;
+      box-shadow: 0 10px 40px rgba(108,99,255,.15);
+      display: flex; align-items: center; gap: 10px;
+      font-size: .78rem; font-weight: 600;
+    }
+    .fw-1 {
+      top: -40px; right: -30px;
+      animation: widgetFloat 4s 1s ease-in-out infinite;
+    }
+    .fw-2 {
+      bottom: -30px; left: -30px;
+      animation: widgetFloat 4s 2.5s ease-in-out infinite;
+    }
+    .fw-3 {
+      top: 50%; right: -60px; transform: translateY(-50%);
+      animation: widgetFloat 4s 0.5s ease-in-out infinite;
+    }
+    @keyframes widgetFloat {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .fw-3 { animation: widgetFloat3 4s .5s ease-in-out infinite; }
+    @keyframes widgetFloat3 {
+      0%,100% { transform: translateY(-50%); }
+      50%      { transform: translateY(calc(-50% - 8px)); }
+    }
+
+    .fw-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: .95rem;
+    }
+    .fw-icon-g { background: #d1fae5; }
+    .fw-icon-p { background: var(--primary-l); }
+    .fw-icon-a { background: #fff4cd; }
+
+    .fw-label { font-size: .68rem; color: var(--body); font-weight: 400; }
+
+    @media(max-width:900px){
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+    }
+
+    /* ══════════════════════════════════════════════
+       STATS TICKER
+    ══════════════════════════════════════════════ */
+    .stats-bar {
+      position: relative; z-index: 1;
+      background: #fff;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 28px 48px;
+    }
+    .stats-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .stat-pill {
+      text-align: center;
+      padding: 16px 20px; border-radius: 14px;
+      background: var(--bg); border: 1px solid var(--border);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .stat-pill:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .stat-pill-num {
+      font-size: 2rem; font-weight: 800; letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-pill-label { font-size: .78rem; color: var(--body); font-weight: 500; margin-top: 4px; }
+    @media(max-width:600px){ .stats-inner { grid-template-columns: 1fr 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       SECTION COMMONS
+    ══════════════════════════════════════════════ */
+    .section { position: relative; z-index: 1; padding: 100px 48px; }
+    .section-alt { background: #fff; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-size: .7rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800;
+      letter-spacing: -.025em; color: var(--dark); line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1rem; color: var(--body); max-width: 520px;
+      line-height: 1.75; margin-bottom: 56px;
+    }
+    .section-header-center { text-align: center; }
+    .section-header-center .section-sub { margin-left: auto; margin-right: auto; }
+
+    /* ══════════════════════════════════════════════
+       FEATURES GRID
+    ══════════════════════════════════════════════ */
+    #features .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+
+    .feat-card {
+      background: #fff; border-radius: 20px; padding: 32px;
+      border: 1px solid var(--border);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s;
+      cursor: default;
+    }
+    .feat-card:hover {
+      transform: translateY(-12px) rotateX(4deg) rotateY(-2deg);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .feat-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 20px;
+    }
+    .fi-purple { background: var(--primary-l); }
+    .fi-pink   { background: #ffd6e7; }
+    .fi-teal   { background: #d1fae5; }
+    .fi-amber  { background: #fff4cd; }
+    .fi-blue   { background: #dbeafe; }
+    .fi-green  { background: #dcfce7; }
+
+    .feat-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .feat-card p  { font-size: .875rem; color: var(--body); line-height: 1.7; }
+
+    @media(max-width:900px){ #features .features-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:600px){ #features .features-grid { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       DASHBOARD PREVIEW (Finpay style)
+    ══════════════════════════════════════════════ */
+    #dashboard .dash-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
+    }
+
+    .dash-mockup {
+      background: #fff; border-radius: 24px;
+      box-shadow: var(--shadow-xl); overflow: hidden;
+      transform: perspective(1200px) rotateY(-8deg) rotateX(4deg);
+      transition: transform .5s ease;
+    }
+    .dash-mockup:hover { transform: perspective(1200px) rotateY(0) rotateX(0); }
+
+    .dm-header {
+      padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .dm-title { font-size: 1.2rem; font-weight: 700; }
+    .dm-sub   { font-size: .75rem; color: var(--body); margin-top: 2px; }
+    .dm-actions { display: flex; gap: 10px; }
+    .dm-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--bg);
+      border: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; font-size: .85rem;
+    }
+
+    .dm-body { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .dm-balance-card {
+      grid-column: 1 / -1;
+      padding: 24px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      color: #fff;
+    }
+    .dmb-label { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin-bottom: 6px; }
+    .dmb-amount { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; }
+    .dmb-acct { font-size: .8rem; opacity: .75; }
+
+    .dm-mini-card {
+      background: var(--bg); border-radius: 14px; padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .dmc-label { font-size: .68rem; color: var(--body); margin-bottom: 6px; }
+    .dmc-val { font-size: 1.25rem; font-weight: 700; }
+    .dmc-sub { font-size: .7rem; color: var(--teal); margin-top: 3px; font-weight: 500; }
+
+    .dm-transactions { grid-column: 1 / -1; }
+    .dmt-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .dmt-title  { font-size: .85rem; font-weight: 700; }
+    .dmt-link   { font-size: .75rem; color: var(--primary); font-weight: 600; cursor: pointer; }
+
+    .txn-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .txn-row:last-child { border-bottom: none; }
+    .txn-left { display: flex; align-items: center; gap: 12px; }
+    .txn-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .ta-z { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .ta-p { background: linear-gradient(135deg, #6C63FF, #a855f7); }
+    .ta-n { background: linear-gradient(135deg, #10b981, #059669); }
+    .txn-name { font-size: .875rem; font-weight: 600; }
+    .txn-cat  { font-size: .72rem; color: var(--body); margin-top: 1px; }
+    .txn-amount { font-size: .9rem; font-weight: 700; }
+    .txn-amount.neg { color: var(--error); }
+    .txn-amount.pos { color: var(--success); }
+
+    .dash-info { }
+    .dash-info .section-title { margin-bottom: 12px; }
+    .dash-info .section-sub { margin-bottom: 32px; }
+
+    .benefit-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .benefit-item:last-of-type { border-bottom: none; }
+    .bi-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: var(--primary-l); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: .85rem;
+    }
+    .bi-title { font-size: .9rem; font-weight: 600; margin-bottom: 2px; }
+    .bi-desc  { font-size: .8rem; color: var(--body); }
+
+    @media(max-width:900px){ #dashboard .dash-grid { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       HOW IT WORKS
+    ══════════════════════════════════════════════ */
+    #how .steps-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
+      position: relative;
+    }
+    #how .steps-grid::before {
+      content: ''; position: absolute; top: 36px; left: 10%; right: 10%; height: 2px;
+      background: linear-gradient(to right, var(--primary), var(--pink));
+      opacity: .25; z-index: 0;
+    }
+
+    .step-card {
+      background: #fff; border-radius: 20px; padding: 28px 24px; text-align: center;
+      border: 1px solid var(--border); position: relative; z-index: 1;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .step-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+
+    .step-num {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      color: #fff; font-size: .9rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px; box-shadow: 0 6px 18px rgba(108,99,255,.35);
+    }
+    .step-card h3 { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
+    .step-card p  { font-size: .8rem; color: var(--body); line-height: 1.7; }
+
+    @media(max-width:768px){ #how .steps-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:500px){ #how .steps-grid { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       ABOUT
+    ══════════════════════════════════════════════ */
+    #about .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
+    }
+
+    .about-visual {
+      background: linear-gradient(135deg, var(--primary-l), #ffd6e7);
+      border-radius: 28px; padding: 40px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      min-height: 380px; align-content: center;
+      position: relative; overflow: hidden;
+    }
+    .about-visual::before {
+      content: ''; position: absolute; width: 200px; height: 200px;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      border-radius: 50%; opacity: .12; top: -60px; right: -60px;
+    }
+
+    .av-card {
+      background: #fff; border-radius: 16px; padding: 20px;
+      box-shadow: var(--shadow-md); text-align: center;
+      transition: transform .3s;
+    }
+    .av-card:hover { transform: scale(1.04); }
+    .av-num { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .av-lbl { font-size: .72rem; color: var(--body); margin-top: 4px; }
+
+    .ab-text .section-title { margin-bottom: 14px; }
+    .ab-text .section-sub { margin-bottom: 28px; }
+
+    .ab-features { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .abf-item { display: flex; gap: 12px; align-items: flex-start; }
+    .abf-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+    .abf-title { font-size: .875rem; font-weight: 700; margin-bottom: 3px; }
+    .abf-desc  { font-size: .78rem; color: var(--body); }
+
+    @media(max-width:900px){ #about .about-grid { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       TRANSFER FORM
+    ══════════════════════════════════════════════ */
+    #transfer .transfer-inner {
+      max-width: 680px; margin: 0 auto;
+    }
+
+    .form-shell {
+      background: #fff; border-radius: 24px; padding: 44px;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(108,99,255,.08);
+    }
+
+    .form-section-title {
+      font-size: .8rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--primary);
+      margin: 28px 0 18px; padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .form-section-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    .fst-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+    }
+
+    .fgrp { margin-bottom: 18px; }
+    .fgrp label {
+      display: block; font-size: .8rem; font-weight: 600; color: var(--dark);
+      margin-bottom: 7px;
+    }
+    .fgrp input,
+    .fgrp select,
+    .fgrp textarea {
+      width: 100%; padding: 12px 16px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 12px; font-family: 'Outfit', sans-serif;
+      font-size: .9rem; color: var(--dark); outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      -webkit-appearance: none;
+    }
+    .fgrp input:focus,
+    .fgrp select:focus,
+    .fgrp textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(108,99,255,.12);
+    }
+    .fgrp input:hover:not(:focus),
+    .fgrp select:hover:not(:focus) { border-color: #c4b5fd; }
+    .fgrp textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Payment methods */
+    .pay-grid { display: grid; gap: 12px; }
+    .pay-option { position: relative; cursor: pointer; }
+    .pay-option input { display: none; }
+    .pay-label {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--bg);
+      cursor: pointer; transition: all .25s; font-weight: 600;
+    }
+    .pay-label:hover { border-color: #c4b5fd; background: #fff; }
+    .pay-option input:checked + .pay-label {
+      border-color: var(--primary); background: var(--primary-l);
+      color: var(--primary); box-shadow: 0 4px 18px rgba(108,99,255,.2);
+    }
+    .pay-label-left { display: flex; align-items: center; gap: 12px; }
+    .pay-emoji { font-size: 1.2rem; }
+    .pay-text { font-size: .875rem; }
+    .pay-badge {
+      font-size: .68rem; padding: 3px 8px; border-radius: 50px;
+      background: #d1fae5; color: #065f46; font-weight: 600;
+    }
+
+    .cond-fields {
+      display: none; margin-top: 16px; padding: 20px; border-radius: 14px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      animation: slideDown .25s ease;
+    }
+    .cond-fields.active { display: block; }
+    @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px;
+    }
+    .checkbox-row input[type=checkbox] {
+      width: 18px; height: 18px; margin-top: 2px;
+      accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
+    .checkbox-row label { font-size: .85rem; color: var(--body); cursor: pointer; margin: 0; }
+
+    .info-note {
+      font-size: .78rem; color: var(--body); padding: 12px 16px;
+      background: var(--primary-l); border-radius: 10px; margin-bottom: 20px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .form-btns { display: flex; gap: 12px; margin-top: 8px; }
+
+    .btn-submit-main {
+      flex: 1; padding: 15px 24px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; font-family: 'Outfit', sans-serif; font-size: .95rem;
+      font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(108,99,255,.35);
+      transition: transform .2s, box-shadow .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit-main:hover:not(:disabled) {
+      transform: translateY(-3px); box-shadow: 0 14px 36px rgba(108,99,255,.45);
+    }
+    .btn-submit-main:disabled { opacity: .7; cursor: not-allowed; }
+
+    .btn-clear {
+      padding: 15px 24px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--body); font-family: 'Outfit', sans-serif;
+      font-size: .9rem; font-weight: 600; cursor: pointer; transition: border-color .2s;
+    }
+    .btn-clear:hover { border-color: var(--primary); color: var(--dark); }
+
+    .pay-continue-btn {
+      width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-d));
+      color: #fff; font-family: 'Outfit', sans-serif; font-size: .875rem;
+      font-weight: 700; cursor: pointer; transition: opacity .2s;
+    }
+    .pay-continue-btn:hover { opacity: .88; }
+
+    .spinner-sm {
+      display: none; width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert-box {
+      padding: 14px 18px; border-radius: 12px; margin-bottom: 20px;
+      display: none; align-items: flex-start; gap: 10px; font-size: .875rem;
+    }
+    .alert-box.show { display: flex; animation: fadeUp .35s ease; }
+    .ab-success { background: #d1fae5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .ab-error   { background: #fee2e2; border: 1.5px solid #fca5a5; color: #991b1b; }
+
+    /* ══════════════════════════════════════════════
+       CONTACT
+    ══════════════════════════════════════════════ */
+    #contact .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start;
+    }
+
+    .contact-info-card {
+      background: linear-gradient(135deg, var(--primary), #a855f7);
+      border-radius: 24px; padding: 40px; color: #fff;
+    }
+    .cic-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    .cic-sub   { font-size: .9rem; opacity: .8; margin-bottom: 36px; line-height: 1.7; }
+    .cic-item  { display: flex; gap: 16px; margin-bottom: 24px; }
+    .cic-icon  {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(255,255,255,.15); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .cic-label { font-size: .7rem; opacity: .75; margin-bottom: 3px; letter-spacing: .08em; text-transform: uppercase; }
+    .cic-val   { font-size: .9rem; font-weight: 600; }
+    .cic-val a { color: #fff; text-decoration: none; }
+    .cic-val a:hover { text-decoration: underline; }
+
+    .contact-form-card {
+      background: #fff; border-radius: 24px; padding: 40px;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+    }
+    .cfc-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; }
+
+    @media(max-width:900px){ #contact .contact-grid { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════ */
+    footer {
+      position: relative; z-index: 1;
+      background: var(--dark); color: rgba(255,255,255,.7);
+      padding: 60px 48px 28px;
+    }
+
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr; gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .footer-logo-col .fl-logo {
+      font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em;
+      background: linear-gradient(135deg, var(--primary), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 12px;
+    }
+    .footer-logo-col p { font-size: .85rem; line-height: 1.75; max-width: 240px; }
+
+    .footer-col h4 { color: #fff; font-weight: 700; font-size: .9rem; margin-bottom: 18px; }
+    .footer-col a {
+      display: block; font-size: .83rem; color: rgba(255,255,255,.55);
+      text-decoration: none; margin-bottom: 10px; transition: color .2s;
+    }
+    .footer-col a:hover { color: #fff; }
+
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,.08); padding-top: 24px;
+      font-size: .8rem;
+    }
+    .fb-badges { display: flex; gap: 10px; }
+    .fb-badge {
+      padding: 5px 12px; border-radius: 50px;
+      background: rgba(255,255,255,.08); font-size: .68rem;
+      font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.6);
+    }
+
+    @media(max-width:900px){ .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:600px){ .footer-grid { grid-template-columns: 1fr; } footer { padding: 40px 24px 24px; } .footer-bottom { flex-direction: column; gap: 12px; text-align: center; } }
+
+    /* ══════════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ══════════════════════════════════════════════
+       SCROLLBAR
+    ══════════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+  </style>
+</head>
+<body>
+
+<!-- Animated Background Blobs -->
+<div class="blob-bg" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+
+<!-- ══ NAVIGATION ══ -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="scrollToSection('hero')">🌐 Global Remit</div>
+  <ul class="nav-links">
+    <li><a onclick="scrollToSection('features')">Features</a></li>
+    <li><a onclick="scrollToSection('dashboard')">Dashboard</a></li>
+    <li><a onclick="scrollToSection('about')">About</a></li>
+    <li><a onclick="scrollToSection('transfer')">Send Money</a></li>
+    <li><a onclick="scrollToSection('contact')">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToSection('transfer')">Get Started →</button>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-inner">
+    <!-- Left -->
+    <div>
+      <div class="hero-badge"><div class="badge-dot"></div> Trusted by 2M+ users worldwide</div>
+      <h1 class="hero-h1">Send Money<br/><span class="grad">Globally,</span><br/>Instantly</h1>
+      <p class="hero-sub">Fast, secure, and affordable international transfers to 100+ countries. Real exchange rates. Zero hidden fees. Money in minutes.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="scrollToSection('transfer')">⚡ Send Money Now</button>
+        <button class="btn-hero-ghost" onclick="scrollToSection('features')">Learn More</button>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-avatars">
+          <span>JD</span><span>AM</span><span>SK</span><span>+</span>
+        </div>
+        <span>Over 2 million people trust Global Remit</span>
+      </div>
+    </div>
+    <!-- Right – 3D Card -->
+    <div class="hero-visual">
+      <div class="card-scene">
+        <div class="card-3d" id="card3d">
+          <!-- Front -->
+          <div class="card-face card-front">
+            <div class="card-chip"></div>
+            <div class="card-number">9876  6789  9876  6789</div>
+            <div class="card-bottom">
+              <div>
+                <div class="card-holder">CARD HOLDER</div>
+                <div class="card-name">Aaron Bajaj</div>
+              </div>
+              <div>
+                <div class="card-expiry-label">EXPIRES</div>
+                <div class="card-expiry">09/23</div>
+              </div>
+            </div>
+            <div class="card-brand">
+              <div class="card-brand-logo">
+                <div class="c1"></div><div class="c2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating mini widgets -->
+      <div class="floating-widget fw-1">
+        <div class="fw-icon fw-icon-g">✅</div>
+        <div><div style="font-size:.75rem;font-weight:700">Transfer Sent</div><div class="fw-label">+₹42,840.00</div></div>
+      </div>
+      <div class="floating-widget fw-2">
+        <div class="fw-icon fw-icon-p">🔒</div>
+        <div><div style="font-size:.75rem;font-weight:700">Encrypted</div><div class="fw-label">SSL Secured</div></div>
+      </div>
+      <div class="floating-widget fw-3">
+        <div class="fw-icon fw-icon-a">⚡</div>
+        <div><div style="font-size:.75rem;font-weight:700">Instant</div><div class="fw-label">2 min avg</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS BAR ══ -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-pill reveal">
+      <div class="stat-pill-num" data-target="2000000" data-suffix="M+">0</div>
+      <div class="stat-pill-label">Happy Customers</div>
+    </div>
+    <div class="stat-pill reveal" style="transition-delay:.1s">
+      <div class="stat-pill-num" data-target="100" data-suffix="+">0</div>
+      <div class="stat-pill-label">Countries Covered</div>
+    </div>
+    <div class="stat-pill reveal" style="transition-delay:.2s">
+      <div class="stat-pill-num" data-target="99" data-suffix="%">0</div>
+      <div class="stat-pill-label">Success Rate</div>
+    </div>
+    <div class="stat-pill reveal" style="transition-delay:.3s">
+      <div class="stat-pill-num" data-target="24" data-suffix="/7">0</div>
+      <div class="stat-pill-label">Support Available</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURES ══ -->
+<section id="features" class="section section-alt">
+  <div class="section-inner">
+    <div class="section-header-center reveal">
+      <div class="section-label">Why Choose Us</div>
+      <h2 class="section-title">Built for the modern world</h2>
+      <p class="section-sub">Everything you need to send money across borders safely, quickly, and affordably — in one platform.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal"><div class="feat-icon-wrap fi-purple">⚡</div><h3>Lightning Fast</h3><p>Money arrives in minutes, not days. Instant delivery to most countries worldwide with real-time tracking.</p></div>
+      <div class="feat-card reveal" style="transition-delay:.08s"><div class="feat-icon-wrap fi-pink">🔒</div><h3>Bank-Level Security</h3><p>Military-grade encryption and multi-factor authentication protect every transaction you make.</p></div>
+      <div class="feat-card reveal" style="transition-delay:.16s"><div class="feat-icon-wrap fi-teal">💰</div><h3>Best Exchange Rates</h3><p>Real-time rates with transparent, ultra-low fees. Compare and see exactly what your recipient gets.</p></div>
+      <div class="feat-card reveal" style="transition-delay:.24s"><div class="feat-icon-wrap fi-amber">🌍</div><h3>Global Coverage</h3><p>Send to 100+ countries with multiple payment options, local currency support, and regional expertise.</p></div>
+      <div class="feat-card reveal" style="transition-delay:.32s"><div class="feat-icon-wrap fi-blue">📱</div><h3>Mobile First Design</h3><p>Send money anytime, anywhere with an intuitive interface built for phones, tablets and desktops.</p></div>
+      <div class="feat-card reveal" style="transition-delay:.4s"><div class="feat-icon-wrap fi-green">✅</div><h3>Regulated & Licensed</h3><p>Fully compliant with international financial standards. Overseen by financial regulatory authorities.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DASHBOARD PREVIEW ══ -->
+<section id="dashboard" class="section">
+  <div class="section-inner">
+    <div class="dash-grid">
+      <!-- Mockup -->
+      <div class="dash-mockup reveal">
+        <div class="dm-header">
+          <div>
+            <div class="dm-title">Overview</div>
+            <div class="dm-sub">Hi, welcome back!</div>
+          </div>
+          <div class="dm-actions">
+            <div class="dm-icon-btn">🔍</div>
+            <div class="dm-icon-btn">🔔</div>
+          </div>
+        </div>
+        <div class="dm-body">
+          <div class="dm-balance-card">
+            <div class="dmb-label">main Balance</div>
+            <div class="dmb-amount">$70,25,600.00</div>
+            <div class="dmb-acct">Saving A/C: xxxxxxx1234</div>
+          </div>
+          <div class="dm-mini-card">
+            <div class="dmc-label">This Month</div>
+            <div class="dmc-val">$50,000</div>
+            <div class="dmc-sub">↑ 12% vs last month</div>
+          </div>
+          <div class="dm-mini-card">
+            <div class="dmc-label">Total Sent</div>
+            <div class="dmc-val">$2.5M</div>
+            <div class="dmc-sub">↑ All time</div>
+          </div>
+          <div class="dm-transactions">
+            <div class="dmt-header">
+              <span class="dmt-title">Recent Transactions</span>
+              <span class="dmt-link">See all →</span>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-avatar ta-z">Z</div>
+                <div><div class="txn-name">Transfer to Zomato</div><div class="txn-cat">Online food order</div></div>
+              </div>
+              <div class="txn-amount neg">−$1,250.60</div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-avatar ta-p">P</div>
+                <div><div class="txn-name">Received via PayPal</div><div class="txn-cat">Project payment · Anna</div></div>
+              </div>
+              <div class="txn-amount pos">+$42,840.00</div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-avatar ta-n">N</div>
+                <div><div class="txn-name">Transfer to Nike</div><div class="txn-cat">Shopping</div></div>
+              </div>
+              <div class="txn-amount neg">−$13,230.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="dash-info reveal" style="transition-delay:.15s">
+        <div class="section-label">Live Dashboard</div>
+        <h2 class="section-title">Manage your money with ease</h2>
+        <p class="section-sub">Track transfers in real-time, manage recipients, and review history — all from a sleek, intuitive dashboard.</p>
+        <div class="benefit-item"><div class="bi-icon">📊</div><div><div class="bi-title">Real-time tracking</div><div class="bi-desc">Watch your transfers move across the globe live.</div></div></div>
+        <div class="benefit-item"><div class="bi-icon">⭐</div><div><div class="bi-title">Saved recipients</div><div class="bi-desc">Instantly send to your favorite contacts again.</div></div></div>
+        <div class="benefit-item"><div class="bi-icon">🗂️</div><div><div class="bi-title">Complete history</div><div class="bi-desc">Filter, export, and review every transaction.</div></div></div>
+        <div class="benefit-item"><div class="bi-icon">💳</div><div><div class="bi-title">Multi-payment methods</div><div class="bi-desc">Card, bank, PayPal, crypto — your choice.</div></div></div>
+        <br/>
+        <button class="btn-hero-primary" onclick="scrollToSection('transfer')">Start Sending Money →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="how" class="section section-alt">
+  <div class="section-inner">
+    <div class="section-header-center reveal">
+      <div class="section-label">Simple Process</div>
+      <h2 class="section-title">Send money in 4 easy steps</h2>
+      <p class="section-sub">From registration to delivery, we've made international transfers as easy as sending a text.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal"><div class="step-num">1</div><h3>Create Account</h3><p>Sign up in minutes with your email. No paperwork, no branches.</p></div>
+      <div class="step-card reveal" style="transition-delay:.1s"><div class="step-num">2</div><h3>Enter Details</h3><p>Tell us how much you want to send and the recipient's information.</p></div>
+      <div class="step-card reveal" style="transition-delay:.2s"><div class="step-num">3</div><h3>Choose Payment</h3><p>Pay with card, bank transfer, PayPal, or crypto — securely.</p></div>
+      <div class="step-card reveal" style="transition-delay:.3s"><div class="step-num">4</div><h3>Money Delivered</h3><p>Your recipient gets the money in minutes. Track it in real time.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section id="about" class="section">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="av-card"><div class="av-num">$2B+</div><div class="av-lbl">Transferred</div></div>
+        <div class="av-card"><div class="av-num">100+</div><div class="av-lbl">Countries</div></div>
+        <div class="av-card"><div class="av-num">2M+</div><div class="av-lbl">Users</div></div>
+        <div class="av-card"><div class="av-num">99%</div><div class="av-lbl">Success Rate</div></div>
+      </div>
+      <div class="ab-text reveal" style="transition-delay:.1s">
+        <div class="section-label">Our Story</div>
+        <h2 class="section-title">Breaking down financial borders</h2>
+        <p class="section-sub">Global Remit is a leading fintech platform dedicated to making international money transfers simple, fast, and affordable. We believe everyone deserves access to fast, secure, and transparent financial services.</p>
+        <div class="ab-features">
+          <div class="abf-item"><div class="abf-icon">🎯</div><div><div class="abf-title">Our Vision</div><div class="abf-desc">A world without financial borders where anyone can send money anywhere instantly.</div></div></div>
+          <div class="abf-item"><div class="abf-icon">🤝</div><div><div class="abf-title">Our Values</div><div class="abf-desc">Transparency, security, and a customer-first approach in everything.</div></div></div>
+          <div class="abf-item"><div class="abf-icon">🏆</div><div><div class="abf-title">Our Promise</div><div class="abf-desc">Best rates, lowest fees, and fastest transfers in the industry.</div></div></div>
+          <div class="abf-item"><div class="abf-icon">🌟</div><div><div class="abf-title">Our Record</div><div class="abf-desc">Trusted by millions with billions in successful transfers worldwide.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRANSFER FORM ══ -->
+<section id="transfer" class="section section-alt">
+  <div class="section-inner">
+    <div class="section-header-center reveal">
+      <div class="section-label">Send Money</div>
+      <h2 class="section-title">Transfer in minutes</h2>
+      <p class="section-sub">Fill in the details below. Your transfer will be processed and confirmed within 24 hours.</p>
+    </div>
+
+    <div class="transfer-inner">
+      <div class="form-shell reveal">
+
+        <div class="alert-box ab-success" id="successMessage">
+          ✅ &nbsp;<strong>Transfer submitted!</strong> &nbsp;We'll confirm within 24 hours.
+        </div>
+        <div class="alert-box ab-error" id="errorMessage">
+          ❌ &nbsp;Something went wrong. Please try again or contact support.
+        </div>
+
+        <form id="remitForm" action="https://usebasin.com/f/e909e47139e4" method="POST">
+
+          <!-- SENDER -->
+          <div class="form-section-title"><div class="fst-dot"></div> Sender Information</div>
+          <div class="fgrp"><label for="senderName">Full Name *</label><input type="text" id="senderName" name="senderName" placeholder="John Doe" required/></div>
+          <div class="fgrp"><label for="senderEmail">Email Address *</label><input type="email" id="senderEmail" name="senderEmail" placeholder="john@example.com" required/></div>
+
+          <!-- RECEIVER -->
+          <div class="form-section-title"><div class="fst-dot"></div> Receiver Information</div>
+          <div class="fgrp"><label for="receiverName">Full Name *</label><input type="text" id="receiverName" name="receiverName" placeholder="Jane Smith" required/></div>
+          <div class="form-row-2">
+            <div class="fgrp">
+              <label for="receiverCountry">Country *</label>
+              <select id="receiverCountry" name="receiverCountry" required>
+                <option value="">Select Country</option>
+                <option>🇬🇭 Ghana</option><option>🇳🇬 Nigeria</option><option>🇮🇳 India</option>
+                <option>🇵🇰 Pakistan</option><option>🇵🇭 Philippines</option><option>🇧🇩 Bangladesh</option>
+                <option>🇰🇪 Kenya</option><option>🇹🇿 Tanzania</option><option>🇺🇬 Uganda</option>
+                <option>🇿🇲 Zambia</option><option>🇿🇼 Zimbabwe</option><option>🇲🇽 Mexico</option>
+                <option>🇧🇷 Brazil</option><option>🇨🇴 Colombia</option><option>🇨🇳 China</option>
+                <option>🇬🇧 United Kingdom</option><option>🇺🇸 United States</option><option>🇨🇦 Canada</option>
+                <option>🇦🇺 Australia</option><option>🇩🇪 Germany</option><option>🇫🇷 France</option>
+              </select>
+            </div>
+            <div class="fgrp">
+              <label for="receiverPhone">Phone Number</label>
+              <input type="tel" id="receiverPhone" name="receiverPhone" placeholder="+1 555 000 0000"/>
+            </div>
+          </div>
+
+          <!-- TRANSFER DETAILS -->
+          <div class="form-section-title"><div class="fst-dot"></div> Transfer Details</div>
+          <div class="form-row-2">
+            <div class="fgrp">
+              <label for="amount">Amount *</label>
+              <input type="number" id="amount" name="amount" placeholder="0.00" min="1" step="0.01" required/>
+            </div>
+            <div class="fgrp">
+              <label for="currency">Currency *</label>
+              <select id="currency" name="currency" required>
+                <option value="">Select</option>
+                <option>USD – US Dollar</option><option>GBP – British Pound</option>
+                <option>EUR – Euro</option><option>INR – Indian Rupee</option>
+                <option>GHS – Ghanaian Cedi</option><option>NGN – Nigerian Naira</option>
+                <option>CAD – Canadian Dollar</option><option>AUD – Australian Dollar</option>
+                <option>KES – Kenyan Shilling</option><option>ZAR – South African Rand</option>
+              </select>
+            </div>
+          </div>
+          <div class="fgrp">
+            <label for="purpose">Purpose of Transfer *</label>
+            <select id="purpose" name="purpose" required>
+              <option value="">Select purpose</option>
+              <option>Family Support</option><option>Education Fees</option><option>Business Payment</option>
+              <option>Medical Expenses</option><option>Property Purchase</option><option>Investment</option><option>Other</option>
+            </select>
+          </div>
+
+          <!-- PAYMENT METHOD -->
+          <div class="form-section-title"><div class="fst-dot"></div> Payment Method</div>
+          <div class="pay-grid">
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="Credit Card"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">💳</div><div class="pay-text">Credit / Debit Card</div></div><span class="pay-badge">Popular</span></div></label>
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="PayPal"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">🅿️</div><div class="pay-text">PayPal</div></div></div></label>
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="Bank Transfer"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">🏦</div><div class="pay-text">Bank Transfer</div></div></div></label>
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="Apple Pay"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">🍎</div><div class="pay-text">Apple Pay</div></div></div></label>
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="Google Pay"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">🟡</div><div class="pay-text">Google Pay</div></div></div></label>
+            <label class="pay-option"><input type="radio" name="paymentMethod" value="Crypto"/><div class="pay-label"><div class="pay-label-left"><div class="pay-emoji">₿</div><div class="pay-text">Cryptocurrency</div></div></div></label>
+          </div>
+
+          <!-- Conditional fields -->
+          <div id="cardDetails" class="cond-fields">
+            <div class="form-row-2">
+              <div class="fgrp" style="grid-column:1/-1"><label>Card Number</label><input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"/></div>
+              <div class="fgrp"><label>Expiry</label><input type="text" id="cardExpiry" name="cardExpiry" placeholder="MM/YY" maxlength="5"/></div>
+              <div class="fgrp"><label>CVV</label><input type="text" name="cardCvv" placeholder="123" maxlength="4"/></div>
+              <div class="fgrp" style="grid-column:1/-1"><label>Cardholder Name</label><input type="text" name="cardHolder" placeholder="John Doe"/></div>
+            </div>
+          </div>
+          <div id="paypalDetails" class="cond-fields"><div class="fgrp"><label>PayPal Email</label><input type="email" name="paypalEmail" placeholder="paypal@example.com"/></div></div>
+          <div id="appleDetails" class="cond-fields"><p style="font-size:.85rem;color:var(--body)">You'll be redirected to Apple Pay to complete payment securely.</p></div>
+          <div id="googleDetails" class="cond-fields"><p style="font-size:.85rem;color:var(--body)">You'll be redirected to Google Pay to complete payment securely.</p></div>
+          <div id="bankDetails" class="cond-fields">
+            <div class="fgrp"><label>Bank Name</label><input type="text" name="bankName" placeholder="Your bank name"/></div>
+            <div class="form-row-2">
+              <div class="fgrp"><label>Account Number</label><input type="text" name="bankAccount" placeholder="Account number"/></div>
+              <div class="fgrp"><label>Routing / Sort Code</label><input type="text" name="bankRouting" placeholder="Routing number"/></div>
+            </div>
+          </div>
+          <div id="cryptoDetails" class="cond-fields">
+            <div class="fgrp"><label>Wallet Address</label><input type="text" name="walletAddress" placeholder="0x... or bc1..."/></div>
+            <div class="fgrp">
+              <label>Cryptocurrency</label>
+              <select name="cryptoType"><option value="">Select</option><option>Bitcoin (BTC)</option><option>Ethereum (ETH)</option><option>USDC</option><option>USDT</option></select>
+            </div>
+          </div>
+          <button type="button" class="pay-continue-btn" id="paymentContinueBtn">Continue with Payment →</button>
+
+          <!-- ADDITIONAL INFO -->
+          <div class="form-section-title"><div class="fst-dot"></div> Additional Information</div>
+          <div class="fgrp"><label for="accountDetails">Account / Wallet Details *</label><input type="text" id="accountDetails" name="accountDetails" placeholder="Your receiving account information" required/></div>
+          <div class="fgrp"><label for="msgNote">Message or Note (Optional)</label><textarea id="msgNote" name="message" placeholder="Add any special instructions…"></textarea></div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="agreeTerms" name="agreeTerms" required/>
+            <label for="agreeTerms">I agree to the Terms & Conditions and Privacy Policy *</label>
+          </div>
+
+          <div class="info-note">🔐 All transfer details are submitted securely and sent to our operations team for processing.</div>
+
+          <div class="form-btns">
+            <button type="reset" class="btn-clear">Clear Form</button>
+            <button type="submit" class="btn-submit-main" id="submitBtn">
+              <div class="spinner-sm" id="spinner"></div>
+              <span id="submitTxt">Send Money Now</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact" class="section">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-info-card reveal">
+        <div class="cic-title">Get in Touch</div>
+        <div class="cic-sub">Have a question or need help? We're here 24/7 and always happy to assist.</div>
+        <div class="cic-item"><div class="cic-icon">📍</div><div><div class="cic-label">Address</div><div class="cic-val">123 Financial Boulevard<br/>New York, NY 10001</div></div></div>
+        <div class="cic-item"><div class="cic-icon">📧</div><div><div class="cic-label">Email</div><div class="cic-val"><a href="mailto:gs6077978@gmail.com">gs6077978@gmail.com</a></div></div></div>
+        <div class="cic-item"><div class="cic-icon">📞</div><div><div class="cic-label">Phone</div><div class="cic-val">+1 (555) 123-4567</div></div></div>
+        <div class="cic-item"><div class="cic-icon">🕐</div><div><div class="cic-label">Hours</div><div class="cic-val">Available 24/7 · 365 days</div></div></div>
+      </div>
+      <div class="contact-form-card reveal" style="transition-delay:.12s">
+        <div class="cfc-title">Send us a Message</div>
+        <form action="https://usebasin.com/f/e909e47139e4" method="POST">
+          <div class="fgrp"><label for="contactName">Your Name</label><input type="text" id="contactName" name="name" placeholder="John Doe"/></div>
+          <div class="fgrp"><label for="contactEmail">Your Email</label><input type="email" id="contactEmail" name="email" placeholder="john@example.com"/></div>
+          <div class="fgrp"><label for="contactSubject">Subject</label><input type="text" id="contactSubject" name="subject" placeholder="How can we help?"/></div>
+          <div class="fgrp"><label for="contactMessage">Message</label><textarea id="contactMessage" name="message" placeholder="Your message…" rows="4"></textarea></div>
+          <button type="submit" class="btn-submit-main" style="width:100%">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-logo-col">
+      <div class="fl-logo">🌐 Global Remit</div>
+      <p>Fast, secure, and affordable international money transfers. Your money, your way.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a onclick="scrollToSection('hero')">Home</a>
+      <a onclick="scrollToSection('features')">Features</a>
+      <a onclick="scrollToSection('about')">About Us</a>
+      <a onclick="scrollToSection('transfer')">Send Money</a>
+      <a onclick="scrollToSection('contact')">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">Money Transfer</a>
+      <a href="#">Bill Payment</a>
+      <a href="#">Card Services</a>
+      <a href="#">Investments</a>
+      <a href="#">Crypto Exchange</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms &amp; Conditions</a>
+      <a href="#">Security</a>
+      <a href="#">Compliance</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+    <div class="footer-col">
+      <h4>Follow Us</h4>
+      <a href="#">Facebook</a>
+      <a href="#">Twitter / X</a>
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Global Remit. All rights reserved. | Licensed &amp; Regulated</span>
+    <div class="fb-badges">
+      <span class="fb-badge">🔒 SSL Secured</span>
+      <span class="fb-badge">✅ Regulated</span>
+      <span class="fb-badge">🏦 FDIC Partner</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+  /* ── Smooth Scroll ── */
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ── Navbar scroll ── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ── Mobile menu (minimal) ── */
+  function toggleMenu() {
+    alert('Mobile menu: connect your nav drawer here.');
+  }
+
+  /* ── Reveal on scroll ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  /* ── Counter animation ── */
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const duration = 1800;
+    const step = target / (duration / 16);
+    let current = 0;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      let display;
+      if (target >= 1000000) display = (current / 1000000).toFixed(1) + suffix;
+      else display = Math.floor(current) + suffix;
+      el.textContent = display;
+    }, 16);
+  }
+
+  const counterEls = document.querySelectorAll('.stat-pill-num[data-target]');
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { animateCounter(e.target); counterObs.unobserve(e.target); }
+    });
+  }, { threshold: .5 });
+  counterEls.forEach(el => counterObs.observe(el));
+
+  /* ── 3D Card mouse parallax ── */
+  const card3d = document.getElementById('card3d');
+  if (card3d) {
+    card3d.parentElement.addEventListener('mousemove', (e) => {
+      const rect = card3d.parentElement.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const rx = ((e.clientY - cy) / rect.height) * -22;
+      const ry = ((e.clientX - cx) / rect.width) * 22;
+      card3d.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    card3d.parentElement.addEventListener('mouseleave', () => {
+      card3d.style.transform = `rotateY(-18deg) rotateX(8deg)`;
+    });
+  }
+
+  /* ── Payment method toggle ── */
+  const methodMap = {
+    'Credit Card': 'cardDetails', 'PayPal': 'paypalDetails',
+    'Apple Pay': 'appleDetails', 'Google Pay': 'googleDetails',
+    'Bank Transfer': 'bankDetails', 'Crypto': 'cryptoDetails'
+  };
+
+  function updatePayment() {
+    Object.values(methodMap).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    const sel = document.querySelector('input[name="paymentMethod"]:checked');
+    if (sel && methodMap[sel.value]) {
+      document.getElementById(methodMap[sel.value]).classList.add('active');
+    }
+  }
+
+  document.querySelectorAll('input[name="paymentMethod"]').forEach(r => {
+    r.addEventListener('change', updatePayment);
+  });
+  updatePayment();
+
+  document.getElementById('paymentContinueBtn').addEventListener('click', () => {
+    document.getElementById('accountDetails').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  /* ── Card number formatting ── */
+  const cardNum = document.getElementById('cardNumber');
+  if (cardNum) cardNum.addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,16);
+    e.target.value = v.replace(/(\d{4})(?=\d)/g,'$1 ');
+  });
+
+  const cardExp = document.getElementById('cardExpiry');
+  if (cardExp) cardExp.addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g,'');
+    if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+    e.target.value = v;
+  });
+
+  /* ── Transfer form submit ── */
+  const remitForm = document.getElementById('remitForm');
+  const submitBtn  = document.getElementById('submitBtn');
+  const submitTxt  = document.getElementById('submitTxt');
+  const spinner    = document.getElementById('spinner');
+
+  if (remitForm) {
+    remitForm.addEventListener('submit', (e) => {
+      submitBtn.disabled = true;
+      spinner.style.display = 'block';
+      submitTxt.textContent = 'Processing…';
+    });
+
+    // Show success (in case form uses AJAX elsewhere)
+    window.showTransferSuccess = () => {
+      document.getElementById('successMessage').classList.add('show');
+      submitBtn.disabled = false;
+      spinner.style.display = 'none';
+      submitTxt.textContent = 'Send Money Now';
+    };
+  }
+
+  /* ── Amount blur format ── */
+  const amtInput = document.getElementById('amount');
+  if (amtInput) amtInput.addEventListener('blur', () => {
+    if (!isNaN(parseFloat(amtInput.value))) {
+      amtInput.value = parseFloat(amtInput.value).toFixed(2);
+    }
+  });
+</script>
+</body>
+</html>
